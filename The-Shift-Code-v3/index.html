@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Shift Code — Đánh giá & Đối khớp việc làm bán thời gian UEH</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">SC</span>
+        <div>
+          <h1>The Shift Code</h1>
+          <p class="subtitle">Tìm ca làm thêm phù hợp với lịch học của bạn</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-meta" id="summary-stats" aria-live="polite"></div>
+        <button type="button" class="notif-btn" id="btn-open-notif" aria-label="Mở trung tâm thông báo" title="Thông báo & Gửi Email">
+          🔔
+          <span class="notif-badge" id="notif-badge" hidden>0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="grid-layout">
+      <!-- Cột trái: thiết lập -->
+      <aside class="sidebar">
+        <section class="panel block">
+          <div class="block-head">
+            <h2><span class="step">1</span> Lịch học của bạn</h2>
+          </div>
+          <p class="hint">Thêm các buổi bạn bận để hệ thống tìm ca làm không trùng lịch. Lịch cá nhân chỉ lưu trên máy bạn.</p>
+
+          <div class="file-drop" id="file-drop-zone">
+            <button type="button" class="btn-primary btn-block" id="btn-import-json-trigger">📥 Nhập lịch từ file Excel</button>
+            <p class="hint">Chọn hoặc kéo thả file <strong>.xlsx</strong>, <strong>.csv</strong> (hoặc .json đã xuất) vào đây</p>
+            <button type="button" class="link-btn" id="btn-download-template">Tải file mẫu</button>
+            <input type="file" id="json-file-input" accept=".xlsx,.xlsm,.xls,.csv,.json,application/json,text/csv" hidden />
+          </div>
+          <p class="status-msg" id="file-feedback" aria-live="polite"></p>
+
+          <div class="or-divider"><span>hoặc nhập thủ công</span></div>
+
+          <form id="schedule-form" class="schedule-form">
+            <label class="field field-day">
+              <span>Thứ</span>
+              <select id="day-select">
+                <option value="T2">Thứ 2</option>
+                <option value="T3">Thứ 3</option>
+                <option value="T4">Thứ 4</option>
+                <option value="T5">Thứ 5</option>
+                <option value="T6">Thứ 6</option>
+                <option value="T7">Thứ 7</option>
+                <option value="CN">Chủ nhật</option>
+              </select>
+            </label>
+            <label class="field field-type">
+              <span>Loại</span>
+              <select id="type-select">
+                <option value="Lịch học">Lịch học</option>
+                <option value="Học bù">Học bù</option>
+                <option value="Lịch thi">Lịch thi</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Từ</span>
+              <input type="time" id="start-time" value="13:30" required />
+            </label>
+            <label class="field">
+              <span>Đến</span>
+              <input type="time" id="end-time" value="16:00" required />
+            </label>
+            <button type="submit" class="btn-primary btn-block">+ Thêm vào lịch</button>
+          </form>
+
+          <ul id="schedule-list" class="schedule-list" aria-label="Lịch đã thêm"></ul>
+
+          <details class="quick-import">
+            <summary>Dán nhiều buổi cùng lúc</summary>
+            <p class="hint">Mỗi dòng một buổi, ví dụ: <code>T3 13:30-16:00 Học bù</code></p>
+            <textarea
+              id="quick-schedule-input"
+              rows="3"
+              placeholder="T3 13:30-16:00 Học bù&#10;T6 07:30-09:30 Lịch thi"
+            ></textarea>
+            <div class="quick-import-actions">
+              <span class="status-msg" id="import-feedback" aria-live="polite"></span>
+              <button type="button" class="btn-outline" id="btn-import-schedule">Nạp lịch</button>
+            </div>
+          </details>
+
+          <div class="file-actions">
+            <button type="button" class="btn-ghost" id="btn-export-json" title="Tải lịch về máy dạng file JSON">⬇ Xuất lịch (JSON)</button>
+            <button type="button" class="btn-ghost btn-danger" id="btn-reset-schedule" title="Xóa lịch và quay về mặc định">↺ Đặt lại</button>
+          </div>
+        </section>
+
+        <section class="panel block">
+          <h2><span class="step">2</span> Điều gì quan trọng với bạn?</h2>
+          <p class="hint">Kéo thanh trượt để ưu tiên. Kết quả cập nhật ngay.</p>
+
+          <div class="sliders">
+            <label class="slider-item">
+              <div class="slider-top">
+                <span>💰 Thu nhập cao</span>
+                <strong class="slider-val" id="val-income">70</strong>
+              </div>
+              <input type="range" id="w-income" min="0" max="100" value="70" />
+            </label>
+
+            <label class="slider-item">
+              <div class="slider-top">
+                <span>📚 Giờ linh hoạt, ít áp lực mùa thi</span>
+                <strong class="slider-val" id="val-exam">85</strong>
+              </div>
+              <input type="range" id="w-exam" min="0" max="100" value="85" />
+            </label>
+
+            <label class="slider-item">
+              <div class="slider-top">
+                <span>🚌 Gần trường, tiện xe buýt</span>
+                <strong class="slider-val" id="val-commute">80</strong>
+              </div>
+              <input type="range" id="w-commute" min="0" max="100" value="80" />
+            </label>
+
+            <label class="slider-item">
+              <div class="slider-top">
+                <span>🎯 Đúng chuyên ngành</span>
+                <strong class="slider-val" id="val-major">60</strong>
+              </div>
+              <input type="range" id="w-major" min="0" max="100" value="60" />
+            </label>
+          </div>
+        </section>
+
+        <section class="panel block">
+          <h2><span class="step">3</span> Giới hạn thời gian</h2>
+          <div class="two-col">
+            <label class="field">
+              <span>Thời gian di chuyển (phút)</span>
+              <input type="number" id="buffer-min" min="0" max="120" step="15" value="30" />
+            </label>
+            <label class="field">
+              <span>Tối đa giờ làm / tuần</span>
+              <input type="number" id="max-hours" min="4" max="30" step="1" value="12" />
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Cột phải: kết quả -->
+      <section class="panel results">
+        <div class="results-head">
+          <div>
+            <h2>Công việc gợi ý cho bạn</h2>
+            <p class="hint" id="filter-caption">Sắp xếp theo Fit Score tổng hợp từ lịch trình và trọng số ưu tiên.</p>
+          </div>
+          <div class="segmented" id="view-switcher" role="tablist">
+            <button type="button" class="pill active" data-view="jobs">📋 Danh sách</button>
+            <button type="button" class="pill" data-view="slots">🗓 Giờ trống</button>
+          </div>
+        </div>
+
+        <div class="filter-box">
+          <div class="filter-pills" id="status-filters">
+            <button type="button" class="pill active" data-filter="all">Tất cả</button>
+            <button type="button" class="pill" data-filter="fit">✓ Không trùng lịch</button>
+            <button type="button" class="pill" data-filter="verified">🛡 Đã xác thực</button>
+          </div>
+
+          <div class="dropdown-filters">
+            <label class="field">
+              <span>Khu vực</span>
+              <select id="area-filter">
+                <option value="all">Tất cả khu vực</option>
+                <option value="binh-chanh">Bình Chánh / Nguyễn Văn Linh</option>
+                <option value="quan-5">Quận 5 / Gần campus</option>
+                <option value="online">Online / Làm từ xa</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Ngành / Nhóm việc</span>
+              <select id="major-filter">
+                <option value="all">Tất cả ngành</option>
+                <option value="business">Kinh doanh / Quản trị / TMĐT</option>
+                <option value="design">Thiết kế / Sáng tạo / Nội dung</option>
+                <option value="tutoring">Gia sư / Giáo dục</option>
+                <option value="service">Vận hành / F&B</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Uy tín tối thiểu</span>
+              <select id="min-trust-filter">
+                <option value="0">Bất kỳ</option>
+                <option value="3">★ 3.0 trở lên</option>
+                <option value="4">★ 4.0 trở lên</option>
+                <option value="4.5">★ 4.5 trở lên</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Linh hoạt tối thiểu</span>
+              <select id="min-flex-filter">
+                <option value="0">Bất kỳ</option>
+                <option value="3">★ 3.0 trở lên</option>
+                <option value="4">★ 4.0 trở lên</option>
+                <option value="4.5">★ 4.5 trở lên</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="jobs-container" class="jobs-list"></div>
+        <div id="free-slots-container" class="slots-board" hidden></div>
+
+        <div class="results-foot">
+          <span class="status-msg" id="review-reset-feedback" aria-live="polite"></span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="admin.html" class="btn-ghost" title="Chỉ dành cho ban quản trị nguồn ca làm">🔒 Quản trị nguồn dữ liệu</a>
+            <button type="button" class="btn-ghost" id="btn-reset-reviews">↺ Khôi phục nhận xét mặc định</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="shift-modal" class="modal">
+    <div class="modal-box" id="modal-content"></div>
+  </dialog>
+
+  <dialog id="import-modal" class="modal">
+    <div class="modal-box" id="import-modal-content"></div>
+  </dialog>
+
+  <dialog id="notif-modal" class="modal">
+    <div class="modal-box" id="notif-modal-content"></div>
+  </dialog>
+
+  <script src="excel-import.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
