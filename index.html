@@ -16,17 +16,24 @@
           <p class="subtitle">Tìm ca làm thêm phù hợp với lịch học của bạn</p>
         </div>
       </div>
-      <div class="topbar-meta" id="summary-stats" aria-live="polite"></div>
+
+      <div class="topbar-right">
+        <div class="topbar-meta" id="summary-stats" aria-live="polite"></div>
+        <button type="button" class="notif-btn" id="btn-open-notif" aria-label="Mở trung tâm thông báo" title="Thông báo & Gửi Email">
+          🔔
+          <span class="notif-badge" id="notif-badge" hidden>0</span>
+        </button>
+      </div>
     </header>
 
-    <main class="grid-layout" id="tab-student">
+    <main class="grid-layout">
       <!-- Cột trái: thiết lập -->
       <aside class="sidebar">
         <section class="panel block">
           <div class="block-head">
             <h2><span class="step">1</span> Lịch học của bạn</h2>
           </div>
-          <p class="hint">Thêm các buổi bạn bận để hệ thống tìm ca làm không trùng lịch.</p>
+          <p class="hint">Thêm các buổi bạn bận để hệ thống tìm ca làm không trùng lịch. Lịch cá nhân chỉ lưu trên máy bạn.</p>
 
           <div class="file-drop" id="file-drop-zone">
             <button type="button" class="btn-primary btn-block" id="btn-import-json-trigger">📥 Nhập lịch từ file Excel</button>
@@ -215,11 +222,13 @@
 
         <div class="results-foot">
           <span class="status-msg" id="review-reset-feedback" aria-live="polite"></span>
-          <button type="button" class="btn-ghost" id="btn-reset-reviews">↺ Khôi phục nhận xét mặc định</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="admin.html" class="btn-ghost" title="Chỉ dành cho ban quản trị nguồn ca làm">🔒 Quản trị nguồn dữ liệu</a>
+            <button type="button" class="btn-ghost" id="btn-reset-reviews">↺ Khôi phục nhận xét mặc định</button>
+          </div>
         </div>
       </section>
     </main>
-
   </div>
 
   <dialog id="shift-modal" class="modal">
@@ -230,9 +239,11 @@
     <div class="modal-box" id="import-modal-content"></div>
   </dialog>
 
+  <dialog id="notif-modal" class="modal">
+    <div class="modal-box" id="notif-modal-content"></div>
+  </dialog>
+
   <script src="excel-import.js"></script>
-  <script src="reviews.js"></script>
-  <script src="portal.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
